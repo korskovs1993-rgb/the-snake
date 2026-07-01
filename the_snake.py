@@ -57,6 +57,9 @@ class GameObject:
         pg.draw.rect(screen, self.body_color, rect)
         pg.draw.rect(screen, self.border_color, rect, 1)
 
+    def draw(self):
+        """Отрисовка"""
+
 
 class Apple(GameObject):
     """Класс Яблоко"""
