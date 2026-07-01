@@ -1,12 +1,13 @@
-from random import randint
+from random import randint, choice
 
-import pygame
+import pygame as pg
 
 # Константы для размеров поля и сетки:
 SCREEN_WIDTH, SCREEN_HEIGHT = 640, 480
 GRID_SIZE = 20
 GRID_WIDTH = SCREEN_WIDTH // GRID_SIZE
 GRID_HEIGHT = SCREEN_HEIGHT // GRID_SIZE
+START_POSITION = SCREEN_WIDTH // 2, SCREEN_HEIGHT // 2
 
 # Направления движения:
 UP = (0, -1)
@@ -30,13 +31,13 @@ SNAKE_COLOR = (0, 255, 0)
 SPEED = 20
 
 # Настройка игрового окна:
-screen = pygame.display.set_mode((SCREEN_WIDTH, SCREEN_HEIGHT), 0, 32)
+screen = pg.display.set_mode((SCREEN_WIDTH, SCREEN_HEIGHT), 0, 32)
 
 # Заголовок окна игрового поля:
-pygame.display.set_caption('Змейка')
+pg.display.set_caption('Змейка')
 
 # Настройка времени:
-clock = pygame.time.Clock()
+clock = pg.time.Clock()
 
 
 # Тут опишите все классы игры.
@@ -45,33 +46,40 @@ class GameObject:
 
     def __init__(self, body_color=None) -> None:
         """Инициализатор класса"""
-        self.position = (SCREEN_WIDTH // 2, SCREEN_HEIGHT // 2)
+        self.position = (START_POSITION)
         self.body_color = body_color
+        self.border_color = BORDER_COLOR
+        self.positions = [self.position]
 
-    def draw(self):
-        """Отрисовка"""
-        pass
+    def draw_cell(self, position):
+        """Отрисовка объекта"""
+        rect = pg.Rect(position, (GRID_SIZE, GRID_SIZE))
+        pg.draw.rect(screen, self.body_color, rect)
+        pg.draw.rect(screen, self.border_color, rect, 1)
 
 
 class Apple(GameObject):
     """Класс Яблоко"""
 
-    def __init__(self):
+    def __init__(self, occupied_positions=(START_POSITION,)):
         """Инициализатор яблока"""
         super().__init__(APPLE_COLOR)
-        self.randomize_position()
+        self.randomize_position(occupied_positions)
 
-    def randomize_position(self):
+    def randomize_position(self, occupied_positions):
         """Координаты яблока"""
-        x = randint(0, GRID_WIDTH - 1) * GRID_SIZE
-        y = randint(0, GRID_HEIGHT - 1) * GRID_SIZE
-        self.position = (x, y)
+        while True:
+            self.position = (
+                randint(0, GRID_WIDTH - 1) * GRID_SIZE,
+                randint(0, GRID_HEIGHT - 1) * GRID_SIZE
+            )
+
+            if self.position not in occupied_positions:
+                break
 
     def draw(self):
         """Отрисовка яблока"""
-        rect = pygame.Rect(self.position, (GRID_SIZE, GRID_SIZE))
-        pygame.draw.rect(screen, self.body_color, rect)
-        pygame.draw.rect(screen, BORDER_COLOR, rect, 1)
+        self.draw_cell(self.position)
 
 
 class Snake(GameObject):
@@ -82,10 +90,8 @@ class Snake(GameObject):
         super().__init__(SNAKE_COLOR)
         self.length = 1
         # Явно указываем тип списка позиций, чтобы избежать вывода Literal[...]
-        self.positions = [(SCREEN_WIDTH // 2, SCREEN_HEIGHT // 2)]
         self.direction = RIGHT
         self.next_direction = None
-        self.last = None
 
     def update_direction(self):
         """Обновляет текущее направление движения змейки"""
@@ -111,14 +117,12 @@ class Snake(GameObject):
     def draw(self):
         """Отрисовка змейки"""
         for position in self.positions:
-            rect = pygame.Rect(position, (GRID_SIZE, GRID_SIZE))
-            pygame.draw.rect(screen, self.body_color, rect)
-            pygame.draw.rect(screen, BORDER_COLOR, rect, 1)
+            self.draw_cell(position)
 
         # очистка "хвоста", который исчез при move()
         if self.last:
-            last_rect = pygame.Rect(self.last, (GRID_SIZE, GRID_SIZE))
-            pygame.draw.rect(screen, BOARD_BACKGROUND_COLOR, last_rect)
+            last_rect = pg.Rect(self.last, (GRID_SIZE, GRID_SIZE))
+            pg.draw.rect(screen, BOARD_BACKGROUND_COLOR, last_rect)
 
     def get_head_position(self):
         """Возвращает координаты головы змейки."""
@@ -127,33 +131,32 @@ class Snake(GameObject):
     def reset(self):
         """Возвращает змейку в начальное состояние"""
         self.length = 1
-        center = (SCREEN_WIDTH // 2, SCREEN_HEIGHT // 2)
-        self.positions = [center]
-        self.direction = RIGHT
+        self.positions = [self.position]
+        self.direction = choice((UP, DOWN, LEFT, RIGHT))
         self.next_direction = None
         self.last = None
 
 
 def handle_keys(self):
     """Управление стрелками"""
-    for event in pygame.event.get():
-        if event.type == pygame.QUIT:
-            pygame.quit()
+    for event in pg.event.get():
+        if event.type == pg.QUIT:
+            pg.quit()
             raise SystemExit
-        elif event.type == pygame.KEYDOWN:
-            if event.key == pygame.K_UP and self.direction != DOWN:
+        elif event.type == pg.KEYDOWN:
+            if event.key == pg.K_UP and self.direction != DOWN:
                 self.next_direction = UP
-            elif event.key == pygame.K_DOWN and self.direction != UP:
+            elif event.key == pg.K_DOWN and self.direction != UP:
                 self.next_direction = DOWN
-            elif event.key == pygame.K_LEFT and self.direction != RIGHT:
+            elif event.key == pg.K_LEFT and self.direction != RIGHT:
                 self.next_direction = LEFT
-            elif event.key == pygame.K_RIGHT and self.direction != LEFT:
+            elif event.key == pg.K_RIGHT and self.direction != LEFT:
                 self.next_direction = RIGHT
 
 
 def main():
     """Основной цикл"""
-    pygame.init()
+    pg.init()
 
     snake = Snake()
     apple = Apple()
@@ -166,18 +169,18 @@ def main():
 
         if snake.get_head_position() == apple.position:
             snake.length += 1
-            apple.randomize_position()
+            apple.randomize_position(snake.positions)
 
-        if snake.get_head_position() in snake.positions[1:]:
+        elif snake.get_head_position() in snake.positions[1:]:
             snake.reset()
-            screen.fill(BOARD_BACKGROUND_COLOR)
+            apple.randomize_position(snake.positions)
 
         screen.fill(BOARD_BACKGROUND_COLOR)
 
         snake.draw()
         apple.draw()
 
-        pygame.display.update()
+        pg.display.update()
         clock.tick(SPEED)
 
 
