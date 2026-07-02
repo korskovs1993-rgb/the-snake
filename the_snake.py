@@ -92,7 +92,7 @@ class Apple(GameObject):
 class Snake(GameObject):
     """Класс змейки"""
 
-    def __init__(self, body_color=SNAKE_COLOR, border_color=BORDER_COLOR,):
+    def __init__(self, body_color=SNAKE_COLOR, border_color=BORDER_COLOR):
         """Инициализатор змейки"""
         super().__init__(body_color, border_color)
         self.length = 1
