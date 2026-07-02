@@ -49,7 +49,6 @@ class GameObject:
         self.position = START_POSITION
         self.body_color = body_color
         self.border_color = border_color
-        self.positions = [self.position]
 
     def draw_cell(self, position):
         """Отрисовка объекта"""
@@ -93,13 +92,13 @@ class Apple(GameObject):
 class Snake(GameObject):
     """Класс змейки"""
 
-    def __init__(self):
+    def __init__(self, body_color=SNAKE_COLOR, border_color=BORDER_COLOR,):
         """Инициализатор змейки"""
-        super().__init__(SNAKE_COLOR)
+        super().__init__(body_color, border_color)
         self.length = 1
-        # Явно указываем тип списка позиций, чтобы избежать вывода Literal[...]
         self.direction = RIGHT
         self.next_direction = None
+        self.positions = [self.position]
 
     def update_direction(self):
         """Обновляет текущее направление движения змейки"""
