@@ -44,11 +44,11 @@ clock = pg.time.Clock()
 class GameObject:
     """Основной класс"""
 
-    def __init__(self, body_color=None) -> None:
+    def __init__(self, body_color=None, border_color=BORDER_COLOR) -> None:
         """Инициализатор класса"""
-        self.position = (START_POSITION)
+        self.position = START_POSITION
         self.body_color = body_color
-        self.border_color = BORDER_COLOR
+        self.border_color = border_color
         self.positions = [self.position]
 
     def draw_cell(self, position):
@@ -64,9 +64,14 @@ class GameObject:
 class Apple(GameObject):
     """Класс Яблоко"""
 
-    def __init__(self, occupied_positions=(START_POSITION,)):
+    def __init__(
+        self,
+        body_color=APPLE_COLOR,
+        border_color=BORDER_COLOR,
+        occupied_positions=(START_POSITION,)
+    ):
         """Инициализатор яблока"""
-        super().__init__(APPLE_COLOR)
+        super().__init__(body_color, border_color)
         self.randomize_position(occupied_positions)
 
     def randomize_position(self, occupied_positions):
@@ -122,11 +127,6 @@ class Snake(GameObject):
         for position in self.positions:
             self.draw_cell(position)
 
-        # очистка "хвоста", который исчез при move()
-        if self.last:
-            last_rect = pg.Rect(self.last, (GRID_SIZE, GRID_SIZE))
-            pg.draw.rect(screen, BOARD_BACKGROUND_COLOR, last_rect)
-
     def get_head_position(self):
         """Возвращает координаты головы змейки."""
         return self.positions[0]
@@ -137,7 +137,6 @@ class Snake(GameObject):
         self.positions = [self.position]
         self.direction = choice((UP, DOWN, LEFT, RIGHT))
         self.next_direction = None
-        self.last = None
 
 
 def handle_keys(self):
